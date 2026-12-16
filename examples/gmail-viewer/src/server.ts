@@ -292,16 +292,14 @@ const schema = z.object({
   PORT: z.coerce.number().default(3000),
 });
 
-// Create and load configuration
-/* Three from the environment */
-const CONFIG_SSM_PREFIX = process.env.CONFIG_SSM_PREFIX || '/mail-example';
 const NODE_ENV = process.env.NODE_ENV || 'development';
-const AWS_REGION = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || 'ca-central-1';
+// Only contact Secrets Manager if the operator opts in before starting the app.
+const secretName = process.env.GMAIL_VIEWER_SECRET_NAME?.trim();
 const configManager = new ConfigManager({
   loaders: [
     new EnvFileLoader({ paths: ['.env', '.env.local'], override: true }),
     new EnvironmentLoader(),
-    new SecretsManagerLoader({ secretName: '/mail-example/config' }),
+    ...(secretName ? [new SecretsManagerLoader({ secretName })] : []),
   ],
   // Schema may have different Zod typings across package boundaries; cast to any
   schema: schema as any,

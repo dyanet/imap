@@ -3,8 +3,15 @@
 Static browser demo of `@dyanet/imap`'s MIME header parsing, deployed to
 Cloudflare Workers: **https://imap-demo.dyanet.workers.dev**
 
-Paste raw email headers and watch RFC 2822 unfolding, RFC 2047 encoded-word
-decoding, and Content-Type parsing happen client-side.
+Paste raw headers, choose a sample, or drop an `.eml` file into the editor.
+Switch between the parsed fields, RFC 2047 decoding, and Content-Type
+parameters. **Copy JSON** copies the selected view. Repeated headers stay
+separate in the results and become arrays in the JSON.
+
+Parsing runs in the browser. The demo reads only the start of a file and stops
+at the first blank line. Headers are limited to 64 KiB and 512 unfolded lines.
+The page does not upload or save messages. Headers can contain private data,
+so check the results before sharing them.
 
 ## What it demonstrates, and what it deliberately doesn't
 
@@ -16,15 +23,15 @@ would make the page a lie. The MIME and encoding modules are pure
 string/byte manipulation, and they're the part of this library a static
 page can honestly show working.
 
-So this is **not** a browser port of the IMAP client, and it isn't the
-`gmail-viewer` example either — that one is a real Express server with
-OAuth and filesystem-backed sessions, and it deploys separately.
+The separate [Gmail viewer](../gmail-viewer/README.md) runs locally as an
+Express server with OAuth and filesystem-backed sessions.
 
 ## Build
 
 ```bash
-npm install
-npm run build     # -> dist/ (mime.js + index.html)
+npm ci
+npm run build     # creates dist/ with the UI and mime.js
+npm test          # rebuilds and tests the browser bundle with Node.js
 ```
 
 `build.mjs` bundles `../../src/mime/index.ts` with esbuild, straight from
