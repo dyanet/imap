@@ -5,7 +5,7 @@ const encoder = new TextEncoder();
 
 // Never pass the message body to the parser, even if it contains header-like text.
 export function headerBlock(text) {
-  const end = text.search(/\r?\n\r?\n|\r\r/);
+  const end = text.search(/^(?:\r\n|\n|\r)|\r?\n\r?\n|\r\r/);
   const raw = end === -1 ? text : text.slice(0, end);
   if (raw.length > LIMIT || encoder.encode(raw).length > LIMIT) {
     throw new Error("Headers exceed 64 KiB. Paste just the fields you want to inspect.");
