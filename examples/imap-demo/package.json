@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "test": "npm run build && node --test headers.test.js",
     "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {

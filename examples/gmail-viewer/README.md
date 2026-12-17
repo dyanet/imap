@@ -45,6 +45,11 @@ PORT=3000                               # Optional, defaults to 3000
 BASE_URL=http://localhost:3000          # Optional, for production deployment
 ```
 
+The viewer reads local configuration by default. To use AWS Secrets Manager,
+set `GMAIL_VIEWER_SECRET_NAME` in the process environment before starting
+the server. The viewer chooses its configuration sources before reading
+`.env`. Values from the selected secret override local settings.
+
 ### 3. Install Dependencies
 
 ```bash

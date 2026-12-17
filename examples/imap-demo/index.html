@@ -3,384 +3,143 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@dyanet/imap — MIME header parsing demo</title>
-    <meta
-      name="description"
-      content="Paste raw email headers and see @dyanet/imap parse them: RFC 2822 unfolding, RFC 2047 encoded words, and Content-Type parameters — running client-side."
-    />
-    <style>
-      /* Dyanet palette (DyanetDesignSystem/colors_and_type.css): clay
-         browns with an ember accent. */
-      :root {
-        --bg: #f7efe7;
-        --panel: #ffffff;
-        --ink: #1a1410;
-        --muted: #6f5749;
-        --line: #e2d7cc;
-        --accent: #a4541a;
-        --ok: #458036;
-        --bad: #b33a2a;
-        --code-bg: #f1ebe4;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #1a1410;
-          --panel: #2a1f18;
-          --ink: #f7efe7;
-          --muted: #c6b6a8;
-          --line: #3d2e24;
-          --accent: #e58339;
-          --ok: #7cc46a;
-          --bad: #e8836f;
-          --code-bg: #33251c;
-        }
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
-      code, textarea, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      .wrap { max-width: 960px; margin: 0 auto; padding: 40px 20px 72px; }
-      h1 { font-size: 25px; margin: 0 0 6px; letter-spacing: -0.02em; }
-      h1 code { font-size: inherit; }
-      .tagline { color: var(--muted); margin: 0 0 14px; max-width: 66ch; }
-      .links a { color: var(--accent); text-decoration: none; margin-right: 16px; font-size: 14px; }
-      .links a:hover { text-decoration: underline; }
-      section {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 22px;
-        margin: 22px 0;
-      }
-      h2 { font-size: 16px; margin: 0 0 4px; }
-      .sub { color: var(--muted); font-size: 13.5px; margin: 0 0 16px; max-width: 72ch; }
-      label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
-      textarea {
-        width: 100%;
-        min-height: 190px;
-        padding: 12px;
-        border: 1px solid var(--line);
-        border-radius: 7px;
-        background: var(--bg);
-        color: var(--ink);
-        font-size: 13px;
-        resize: vertical;
-      }
-      textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-      .examples { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 7px; }
-      .examples button {
-        font: inherit; font-size: 12px;
-        padding: 4px 10px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: var(--bg);
-        color: var(--muted);
-        cursor: pointer;
-      }
-      .examples button:hover { color: var(--ink); border-color: var(--accent); }
-      .out { margin-top: 16px; background: var(--code-bg); border-radius: 7px; padding: 14px; overflow-x: auto; }
-      .out h3 {
-        margin: 0 0 10px; font-size: 11px; text-transform: uppercase;
-        letter-spacing: 0.07em; color: var(--muted); font-weight: 600;
-      }
-      table { border-collapse: collapse; width: 100%; font-size: 13px; }
-      td { padding: 4px 0; vertical-align: top; }
-      td.k { color: var(--muted); padding-right: 18px; white-space: nowrap; width: 1%; }
-      td.v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-word; }
-      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-      @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; } }
-      .decoded { color: var(--ok); }
-      .raw { color: var(--muted); text-decoration: line-through; }
-      .err { color: var(--bad); font-size: 13px; }
-      h3.step {
-        font-size: 13px;
-        margin: 22px 0 6px;
-        color: var(--accent);
-        letter-spacing: 0.01em;
-      }
-      .video-note {
-        padding: 11px 14px;
-        border: 1px dashed var(--line);
-        border-radius: 7px;
-        background: var(--code-bg);
-        color: var(--muted);
-        font-size: 13px;
-        margin-bottom: 4px;
-      }
-      .video-note strong { color: var(--ink); }
-      pre.cmd {
-        margin: 0;
-        background: var(--code-bg);
-        border-radius: 7px;
-        padding: 13px 15px;
-        overflow-x: auto;
-        font-size: 13px;
-        line-height: 1.55;
-      }
-      pre.cmd code { color: var(--ink); }
-      section a { color: var(--accent); }
-      footer { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-      footer code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
-      footer a { color: var(--accent); }
-    </style>
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'" />
+    <title>MIME header parser · @dyanet/imap</title>
+    <meta name="description" content="Decode email headers in your browser. Inspect encoded words, folded lines and Content-Type parameters with @dyanet/imap." />
+    <link rel="stylesheet" href="./demo.css" />
+    <script type="module" src="./demo.js"></script>
   </head>
   <body>
-    <div class="wrap">
-      <header>
-        <h1><code>@dyanet/imap</code> — MIME header parsing</h1>
-        <p class="tagline">
-          Paste raw email headers below. The RFC 2822 unfolding, RFC 2047
-          encoded-word decoding and Content-Type parsing all run in your
-          browser, using this library's own parsing code.
-        </p>
-        <div class="links">
-          <a href="https://github.com/dyanet/imap">GitHub</a>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#6b3826"/>
+            <path d="m6 10 12 9 12-9v16H6Z" fill="#ee9a57"/>
+            <path d="m6 10 12 9 12-9M6 26l9-9m6 0 9 9" fill="none" stroke="#6b3826" stroke-width="2"/>
+            <path d="m7 9 11 8 11-8" fill="#fff4e9"/>
+          </svg>
+          @dyanet/imap
+        </div>
+        <nav aria-label="Project">
           <a href="https://github.com/dyanet/imap#readme">Docs</a>
           <a href="https://github.com/dyanet/imap/pkgs/npm/imap">Package</a>
+          <a href="https://github.com/dyanet/imap">GitHub
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1>MIME header parser</h1>
+          <p>Paste email headers or open an <code>.eml</code> file to see how each field decodes.</p>
         </div>
-      </header>
-
-      <section>
-        <h2>Raw headers</h2>
-        <p class="sub">
-          Folded continuation lines and <code>=?charset?B?…?=</code> /
-          <code>=?charset?Q?…?=</code> encoded words are both handled.
-        </p>
-        <label for="input">Paste headers (or pick an example)</label>
-        <textarea id="input" spellcheck="false"></textarea>
-        <div class="examples" id="examples"></div>
-      </section>
-
-      <div class="grid2">
-        <section>
-          <h2>parseHeaders()</h2>
-          <p class="sub">Unfolded, lower-cased keys, encoded words decoded.</p>
-          <div class="out"><div id="headers-out"></div></div>
-        </section>
-
-        <section>
-          <h2>decodeEncodedWords()</h2>
-          <p class="sub">Just the RFC 2047 layer, shown line by line.</p>
-          <div class="out"><div id="decoded-out"></div></div>
-        </section>
+        <svg class="postmark" aria-hidden="true" width="240" height="118" viewBox="0 0 240 118">
+          <g stroke="currentColor" fill="none" opacity=".55" stroke-width="1.6">
+            <path id="wave" d="M4 55c35-30 59 20 95-10s55 9 88-8"/>
+            <use href="#wave" y="9"/><use href="#wave" y="18"/><use href="#wave" y="27"/>
+          </g>
+          <g transform="rotate(10 170 59)" stroke="currentColor" fill="none">
+            <circle cx="170" cy="59" r="53" fill="var(--paper)" stroke-width="2.5"/>
+            <circle cx="170" cy="59" r="48"/>
+            <circle cx="170" cy="59" r="33" stroke-width="1.5" stroke-dasharray="2 3"/>
+            <path id="arc" stroke="none" d="M129 62a41 41 0 0 1 82 0"/>
+            <path id="bottom" stroke="none" d="M126 58a44 44 0 0 0 88 0"/>
+            <g fill="currentColor" stroke="none" text-anchor="middle" font-weight="700" font-size="11" letter-spacing="3">
+              <text><textPath href="#arc" startOffset="50%">RFC 2047</textPath></text>
+              <text><textPath href="#bottom" startOffset="50%">UTF-8</textPath></text>
+              <circle cx="130" cy="63" r="2.5"/><circle cx="210" cy="63" r="2.5"/>
+            </g>
+            <g stroke-width="2.5" stroke-linejoin="round" transform="rotate(-24 170 59)">
+              <rect x="149" y="44" width="42" height="30" rx="3" fill="var(--tint)"/>
+              <path d="m150 46 20 15 20-15m-40 26 14-15m12 0 14 15"/>
+            </g>
+          </g>
+        </svg>
       </div>
 
-      <section>
-        <h2>parseContentType()</h2>
-        <p class="sub">
-          Splits the media type from its parameters — the boundary token is
-          what drives multipart splitting.
-        </p>
-        <div class="out"><div id="ctype-out"></div></div>
-      </section>
+      <div class="samples" role="group" aria-label="Sample headers">
+        <span>Try a sample</span>
+        <button type="button" aria-pressed="true">Encoded words</button>
+        <button type="button" aria-pressed="false">Folded lines</button>
+        <button type="button" aria-pressed="false">Multipart</button>
+        <button type="button" aria-pressed="false">Mixed charsets</button>
+      </div>
 
-      <section>
-        <h2>Test it against a real mailbox</h2>
-        <p class="sub">
-          This page only exercises the parsers. To drive the actual IMAP
-          client against your own inbox, use the example app — it's what we
-          test the library with.
-        </p>
+      <noscript>Enable JavaScript to run the parser locally in your browser.</noscript>
+      <div class="workspace">
+        <section class="editor" aria-labelledby="raw-title">
+          <div class="toolbar">
+            <h2 id="raw-title">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>
+              <label for="input">Raw headers</label>
+            </h2>
+            <button id="clear" type="button">Clear</button>
+            <button class="action" type="button" id="open">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>
+              Open .eml
+            </button>
+            <input hidden id="file" type="file" accept=".eml,message/rfc822" />
+          </div>
+          <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"
+            aria-describedby="input-info" placeholder="Paste headers here or drop an .eml file…"></textarea>
+          <div class="foot" id="input-info">
+            <span id="size"></span>
+            <span class="privacy">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>
+              Stays in your browser
+            </span>
+          </div>
+        </section>
 
-        <div class="video-note" id="video-note">
-          📹 <strong>A video walkthrough is coming.</strong> Until then the
-          steps below are the complete path.
-        </div>
+        <section class="results" aria-labelledby="output-title">
+          <div class="toolbar">
+            <h2 id="output-title">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M9 12l4 4L22 5"/></svg>
+              Parsed output
+            </h2>
+            <button class="action" type="button" id="copy" disabled>
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>
+              <span aria-live="polite">Copy JSON</span>
+            </button>
+          </div>
+          <div class="views" role="group" aria-label="Output view">
+            <label><input type="radio" name="view" value="headers" checked />Headers</label>
+            <label><input type="radio" name="view" value="words" />Decoded words</label>
+            <label><input type="radio" name="view" value="type" />Content type</label>
+          </div>
+          <div id="output" tabindex="0" role="region" aria-label="Results"></div>
+          <div class="foot">
+            <span id="summary" role="status"></span>
+            <code id="method"></code>
+          </div>
+        </section>
+      </div>
+      <p role="status" id="notice"></p>
 
-        <h3 class="step">1 · Get the example app running</h3>
-        <pre class="cmd"><code>git clone https://github.com/dyanet/imap.git
-cd imap/examples/gmail-viewer
+      <details>
+        <summary>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>
+          Try the library with your own mailbox
+        </summary>
+        <div class="guide">
+          <p>This demo parses text locally. To connect to a mailbox, run the IMAP client in Node.js. Keep credentials out of the header editor.</p>
+          <h3>Gmail</h3>
+          <p>Follow the <a href="https://github.com/dyanet/imap/tree/main/examples/gmail-viewer">Gmail viewer setup</a> to create a Google OAuth client. Use <code>http://localhost:3000/callback</code> for the redirect URI.</p>
+          <pre><code>cd examples/gmail-viewer
 npm install
-cp .env.example .env
-npm run dev</code></pre>
-        <p class="sub">
-          Then open <code>http://localhost:3000</code>. You need two values
-          in <code>.env</code>: <code>GOOGLE_CLIENT_ID</code> and
-          <code>GOOGLE_CLIENT_SECRET</code>.
-        </p>
-
-        <h3 class="step">2 · Gmail</h3>
-        <p class="sub">
-          In the
-          <a href="https://console.cloud.google.com/apis/credentials">Google Cloud Console</a>:
-          enable the <strong>Gmail API</strong>, then create an
-          <strong>OAuth client ID → Web application</strong> with
-          <code>http://localhost:3000/callback</code> as an authorised
-          redirect URI. Paste the two values into <code>.env</code> and sign
-          in.
-        </p>
-        <p class="sub">
-          Prefer to skip the app entirely? Gmail still accepts
-          <a href="https://myaccount.google.com/apppasswords">app passwords</a>
-          for IMAP once 2-Step Verification is on — point the library at
-          <code>imap.gmail.com:993</code> with <code>password</code> set and
-          you're connected in about five lines.
-        </p>
-
-        <h3 class="step">3 · Outlook / Microsoft 365</h3>
-        <p class="sub">
-          <strong>App passwords no longer work for Outlook.</strong>
-          Microsoft finished disabling Basic Authentication for IMAP during
-          2026; app passwords depended on it and cannot be regenerated.
-          OAuth2 is the only way in, so use the library's
-          <code>xoauth2</code> option with an access token from
-          <a href="https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth">Microsoft Entra ID</a>
-          (delegated permission <code>IMAP.AccessAsUser.All</code>). Host is
-          <code>outlook.office365.com:993</code> for work accounts,
-          <code>imap-mail.outlook.com:993</code> for personal ones.
-        </p>
-        <p class="sub">
-          The example app itself is Gmail-only as shipped — its OAuth flow
-          is hard-coded to Google's endpoints. The library underneath is
-          provider-agnostic; see the
-          <a href="https://github.com/dyanet/imap#try-it-against-your-own-mailbox">README</a>
-          for the Outlook config.
-        </p>
-      </section>
-
-      <footer>
-        <p>
-          Static page on Cloudflare Workers. <code>src/mime</code> is bundled
-          straight from TypeScript with esbuild; only the MIME and encoding
-          modules are included, since the IMAP client itself opens TCP
-          sockets and has no meaning in a browser. Node's <code>Buffer</code>
-          is stood in for by a ~20-line shim over <code>atob</code> and
-          <code>TextDecoder</code> — see
-          <code>examples/imap-demo/buffer-shim.js</code>.
-        </p>
-      </footer>
-    </div>
-
-    <script type="module">
-      import { parseHeaders, decodeEncodedWords, parseContentType } from "./mime.js";
-
-      const EXAMPLES = {
-        "RFC 2047 (Q + B)": [
-          "From: =?utf-8?Q?Andr=C3=A9_M=C3=BCller?= <andre@example.com>",
-          "To: team@example.com",
-          "Subject: =?utf-8?B?4oCcUXVhcnRlcmx5IHJlcG9ydOKAnSDigJQgZmluYWw=?=",
-          "Date: Wed, 5 Aug 2026 09:14:22 +0200",
-          'Content-Type: text/plain; charset="utf-8"',
-        ].join("\n"),
-        "Folded header": [
-          "Subject: a subject line that was folded",
-          "  across three separate physical lines",
-          "  by the sending mail agent",
-          "From: sender@example.com",
-          "Content-Type: multipart/mixed;",
-          '\tboundary="----=_Part_4823_1029384756.1754380462"',
-        ].join("\n"),
-        Multipart: [
-          "From: notifications@example.com",
-          "Subject: Invoice attached",
-          'Content-Type: multipart/mixed; boundary="simple-boundary-42"',
-          "MIME-Version: 1.0",
-        ].join("\n"),
-        "Mixed charset": [
-          "Subject: =?iso-8859-1?Q?Caf=E9_r=E9union?= and =?utf-8?B?8J+Ygg==?=",
-          "From: =?utf-8?Q?=E6=9D=B1=E4=BA=AC?= <tokyo@example.jp>",
-          "Content-Type: text/html; charset=iso-8859-1",
-        ].join("\n"),
-      };
-
-      const input = document.getElementById("input");
-      const headersOut = document.getElementById("headers-out");
-      const decodedOut = document.getElementById("decoded-out");
-      const ctypeOut = document.getElementById("ctype-out");
-
-      const esc = (s) =>
-        String(s).replace(/[&<>"']/g, (c) =>
-          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
-        );
-
-      const table = (rows) =>
-        rows.length
-          ? "<table>" +
-            rows.map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td class="v">${v}</td></tr>`).join("") +
-            "</table>"
-          : '<span class="err">nothing parsed</span>';
-
-      function run() {
-        const raw = input.value;
-
-        // parseHeaders returns a Map (lower-cased keys, encoded words
-        // already decoded), not a plain object -- Object.entries on it
-        // silently yields nothing.
-        try {
-          const headers = parseHeaders(raw);
-          headersOut.innerHTML = table(
-            [...headers.entries()].map(([k, v]) => [k, esc(Array.isArray(v) ? v.join(", ") : v)]),
-          );
-        } catch (e) {
-          headersOut.innerHTML = `<span class="err">${esc(e.message)}</span>`;
-        }
-
-        // Show the RFC 2047 layer on its own: strike the raw encoded word
-        // and show what it decodes to, so the transformation is visible
-        // rather than just the end result.
-        try {
-          const rows = raw
-            .split(/\r?\n/)
-            .filter((l) => l.trim() !== "")
-            .map((line) => {
-              const decoded = decodeEncodedWords(line);
-              const changed = decoded !== line;
-              return [
-                changed ? "decoded" : "unchanged",
-                changed
-                  ? `<span class="raw">${esc(line)}</span><br><span class="decoded">${esc(decoded)}</span>`
-                  : `<span>${esc(line)}</span>`,
-              ];
-            });
-          decodedOut.innerHTML = table(rows);
-        } catch (e) {
-          decodedOut.innerHTML = `<span class="err">${esc(e.message)}</span>`;
-        }
-
-        try {
-          const headers = parseHeaders(raw);
-          const ct = headers.get("content-type");
-          if (!ct) {
-            ctypeOut.innerHTML = '<span class="err">no Content-Type header present</span>';
-          } else {
-            // Shape is { type, subtype, params } -- type and subtype come
-            // back split, not as a single "text/plain".
-            const parsed = parseContentType(Array.isArray(ct) ? ct[0] : ct);
-            const rows = [
-              ["media type", esc(`${parsed.type}/${parsed.subtype}`)],
-              ["·  type", esc(parsed.type)],
-              ["·  subtype", esc(parsed.subtype)],
-            ];
-            for (const [k, v] of Object.entries(parsed.params ?? {})) {
-              rows.push([`param: ${k}`, esc(v)]);
-            }
-            ctypeOut.innerHTML = table(rows);
-          }
-        } catch (e) {
-          ctypeOut.innerHTML = `<span class="err">${esc(e.message)}</span>`;
-        }
-      }
-
-      const box = document.getElementById("examples");
-      for (const [label, text] of Object.entries(EXAMPLES)) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = label;
-        b.addEventListener("click", () => {
-          input.value = text;
-          run();
-        });
-        box.appendChild(b);
-      }
-
-      input.addEventListener("input", run);
-      input.value = EXAMPLES["RFC 2047 (Q + B)"];
-      run();
-    </script>
+cp .env.example .env</code></pre>
+          <p>Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> in <code>.env</code>. Run <code>npm run dev</code> and open <code>http://localhost:3000</code>.</p>
+          <h3>Outlook and Microsoft 365</h3>
+          <p>Use the library’s <code>xoauth2</code> option with a Microsoft access token. The <a href="https://github.com/dyanet/imap#try-it-against-your-own-mailbox">mailbox examples</a> cover both providers.</p>
+        </div>
+      </details>
+      <footer>Built with <a href="https://github.com/dyanet/imap">@dyanet/imap</a> · Served by Cloudflare Workers</footer>
+    </main>
   </body>
 </html>

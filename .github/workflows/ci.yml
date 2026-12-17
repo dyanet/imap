@@ -4,12 +4,8 @@ on:
   push:
     branches: [main, "release/**"]
     tags: ["v*"]
-    # Issue #22: a Dependabot bump inside examples/gmail-viewer or
-    # examples/gmail-viewer-cdk used to run this whole workflow -- including
-    # the publish-eligibility job -- even though nothing in the published
-    # package changed. Most of the noise in this repo's Actions history is
-    # exactly that. Example and documentation changes don't affect the
-    # package, so they don't run the package's pipeline.
+    # Skip package CI for changes confined to examples or docs (issue #22).
+    # The Cloudflare demo has its own deployment workflow.
     paths-ignore:
       - "examples/**"
       - "docs/**"
