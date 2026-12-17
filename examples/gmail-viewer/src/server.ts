@@ -10,9 +10,8 @@ import FileStoreFactory from 'session-file-store';
 const FileStore = FileStoreFactory(session);
 import helmet from 'helmet';
 import crypto from 'crypto';
-import { ConfigManager, SecretsManagerLoader, EnvironmentLoader, EnvFileLoader } from '@dyanet/config-aws';
+import { loadConfig } from './config.js';
 import https from 'https';
-import { z } from 'zod';
 import { ImapClient, parseHeaders, type SearchCriteria, type IdleController, type IdleNotification } from '@dyanet/imap';
 
 // Extend session data
@@ -283,33 +282,8 @@ function renderAuthErrorPage(errorMessage: string, countdownSeconds: number = 10
   `;
 }
 
-// Define your configuration schema
-const schema = z.object({
-  GOOGLE_CLIENT_ID: z.string(),
-  GOOGLE_CLIENT_SECRET: z.string(),
-  SESSION_SECRET: z.string(),
-  BASE_URL: z.string(),
-  PORT: z.coerce.number().default(3000),
-});
-
 const NODE_ENV = process.env.NODE_ENV || 'development';
-// Only contact Secrets Manager if the operator opts in before starting the app.
-const secretName = process.env.GMAIL_VIEWER_SECRET_NAME?.trim();
-const configManager = new ConfigManager({
-  loaders: [
-    new EnvFileLoader({ paths: ['.env', '.env.local'], override: true }),
-    new EnvironmentLoader(),
-    ...(secretName ? [new SecretsManagerLoader({ secretName })] : []),
-  ],
-  // Schema may have different Zod typings across package boundaries; cast to any
-  schema: schema as any,
-  // Disable automatic validation during load to avoid throwing here; we'll rely on schema in future
-  validateOnLoad: false,
-  precedence: 'aws-first', // AWS sources override local
-});
-// Load configuration before using it (top-level await is supported in ESM)
-await configManager.load();
-const config = configManager.getAll() as Record<string, any>;
+const config = await loadConfig();
 
 // Configuration
 const CLIENT_ID = config.GOOGLE_CLIENT_ID;
