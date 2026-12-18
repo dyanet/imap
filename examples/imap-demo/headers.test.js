@@ -28,6 +28,15 @@ test("stops at a blank line even if the body looks like headers", () => {
   }
 });
 
+test("treats a leading blank line as an empty header block", async () => {
+  for (const newline of ["\r\n", "\n", "\r"]) {
+    const message = newline + "Subject: body text";
+    assert.equal(headerBlock(message), "");
+    assert.deepEqual(inspect(message).headers, {});
+    assert.equal(await readMessage(new Blob([message])), "");
+  }
+});
+
 test("bounds file reads without loading attachments or silently truncating oversized headers", async () => {
   const max = 64 * 1024;
   const exact = "X: " + "a".repeat(max - 3);
