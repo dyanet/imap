@@ -6,11 +6,12 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "test": "npm run build && node --test headers.test.js",
     "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.156.0"
   },
   "engines": {
     "node": ">=22.0.0"

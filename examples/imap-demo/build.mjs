@@ -40,7 +40,10 @@ const result = await build({
   logLevel: "info",
 });
 
-await cp(path.join(here, "index.html"), path.join(out, "index.html"));
+// Publish only the UI and the browser bundle. Tests and local files stay out of dist.
+for (const file of ["index.html", "demo.css", "demo.js", "headers.js"]) {
+  await cp(path.join(here, file), path.join(out, file));
+}
 
 const bytes = Object.values(result.metafile.outputs)[0]?.bytes ?? 0;
-console.log(`built dist/ (mime.js ~${(bytes / 1024).toFixed(1)} kB, plus index.html)`);
+console.log(`built dist/ (mime.js ~${(bytes / 1024).toFixed(1)} kB, plus the static UI)`);

@@ -10,9 +10,8 @@ import FileStoreFactory from 'session-file-store';
 const FileStore = FileStoreFactory(session);
 import helmet from 'helmet';
 import crypto from 'crypto';
-import { ConfigManager, SecretsManagerLoader, EnvironmentLoader, EnvFileLoader } from '@dyanet/config-aws';
+import { loadConfig } from './config.js';
 import https from 'https';
-import { z } from 'zod';
 import { ImapClient, parseHeaders, type SearchCriteria, type IdleController, type IdleNotification } from '@dyanet/imap';
 
 // Extend session data
@@ -283,35 +282,7 @@ function renderAuthErrorPage(errorMessage: string, countdownSeconds: number = 10
   `;
 }
 
-// Define your configuration schema
-const schema = z.object({
-  GOOGLE_CLIENT_ID: z.string(),
-  GOOGLE_CLIENT_SECRET: z.string(),
-  SESSION_SECRET: z.string(),
-  BASE_URL: z.string(),
-  PORT: z.coerce.number().default(3000),
-});
-
-// Create and load configuration
-/* Three from the environment */
-const CONFIG_SSM_PREFIX = process.env.CONFIG_SSM_PREFIX || '/mail-example';
-const NODE_ENV = process.env.NODE_ENV || 'development';
-const AWS_REGION = process.env.AWS_REGION || process.env.AWS_DEFAULT_REGION || 'ca-central-1';
-const configManager = new ConfigManager({
-  loaders: [
-    new EnvFileLoader({ paths: ['.env', '.env.local'], override: true }),
-    new EnvironmentLoader(),
-    new SecretsManagerLoader({ secretName: '/mail-example/config' }),
-  ],
-  // Schema may have different Zod typings across package boundaries; cast to any
-  schema: schema as any,
-  // Disable automatic validation during load to avoid throwing here; we'll rely on schema in future
-  validateOnLoad: false,
-  precedence: 'aws-first', // AWS sources override local
-});
-// Load configuration before using it (top-level await is supported in ESM)
-await configManager.load();
-const config = configManager.getAll() as Record<string, any>;
+const config = await loadConfig();
 
 // Configuration
 const CLIENT_ID = config.GOOGLE_CLIENT_ID;
@@ -392,7 +363,8 @@ const SESSION_WARNING_THRESHOLD = 30 * 60 * 1000; // 30 minutes before expiry
 
 // In production behind API Gateway, we need sameSite: 'none' for OAuth redirects from Google
 // This requires secure: true (HTTPS only)
-const isProduction = process.env.NODE_ENV === 'production';
+const isProduction = config.NODE_ENV === 'production';
+app.set('env', config.NODE_ENV);
 
 app.use(session({
   store: new FileStore({
@@ -1541,7 +1513,7 @@ app.post('/diagnostics/idle/stop', requireAuth, async (req, res) => {
 // OAuth2 Debug endpoint (development mode only)
 app.get('/debug/oauth', (req, res) => {
   // Only allow in development mode
-  if (NODE_ENV === 'production') {
+  if (isProduction) {
     res.status(404).send('Not found');
     return;
   }
@@ -1630,7 +1602,7 @@ app.get('/logout', (req, res) => {
     res.clearCookie('connect.sid', {
       path: basePath || '/',
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isProduction,
       sameSite: 'lax',
     });
     res.redirect(redirectWithBase('/login'));

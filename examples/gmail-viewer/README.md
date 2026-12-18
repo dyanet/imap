@@ -45,6 +45,17 @@ PORT=3000                               # Optional, defaults to 3000
 BASE_URL=http://localhost:3000          # Optional, for production deployment
 ```
 
+The viewer reads the process environment, then `.env`, then `.env.local`.
+Later values take precedence. You can run the viewer without AWS.
+
+To use AWS Secrets Manager, set `GMAIL_VIEWER_SECRET_NAME`, `AWS_REGION` and
+`APP_ENV` in the process environment before starting the server. For example,
+`APP_ENV=development` and `GMAIL_VIEWER_SECRET_NAME=/gmail-viewer` select
+`/dev/gmail-viewer`. The prefixes for `test` and `production` are `/test` and
+`/production`. The viewer falls back to `NODE_ENV` when `APP_ENV` is unset.
+With neither set, or in `local`, it skips AWS. The secret must be a JSON
+object with the same keys as above. Its values override local settings.
+
 ### 3. Install Dependencies
 
 ```bash
