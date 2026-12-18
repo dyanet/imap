@@ -10,6 +10,7 @@ const schema = z.object({
   SESSION_SECRET: z.string().optional(),
   BASE_URL: z.string().optional(),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  NODE_ENV: z.string().default('development'),
 });
 
 async function readEnvFile(path: string) {
