@@ -282,7 +282,6 @@ function renderAuthErrorPage(errorMessage: string, countdownSeconds: number = 10
   `;
 }
 
-const NODE_ENV = process.env.NODE_ENV || 'development';
 const config = await loadConfig();
 
 // Configuration
@@ -364,7 +363,7 @@ const SESSION_WARNING_THRESHOLD = 30 * 60 * 1000; // 30 minutes before expiry
 
 // In production behind API Gateway, we need sameSite: 'none' for OAuth redirects from Google
 // This requires secure: true (HTTPS only)
-const isProduction = process.env.NODE_ENV === 'production';
+const isProduction = config.NODE_ENV === 'production';
 
 app.use(session({
   store: new FileStore({
@@ -1513,7 +1512,7 @@ app.post('/diagnostics/idle/stop', requireAuth, async (req, res) => {
 // OAuth2 Debug endpoint (development mode only)
 app.get('/debug/oauth', (req, res) => {
   // Only allow in development mode
-  if (NODE_ENV === 'production') {
+  if (isProduction) {
     res.status(404).send('Not found');
     return;
   }
@@ -1602,7 +1601,7 @@ app.get('/logout', (req, res) => {
     res.clearCookie('connect.sid', {
       path: basePath || '/',
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isProduction,
       sameSite: 'lax',
     });
     res.redirect(redirectWithBase('/login'));
