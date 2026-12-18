@@ -364,6 +364,7 @@ const SESSION_WARNING_THRESHOLD = 30 * 60 * 1000; // 30 minutes before expiry
 // In production behind API Gateway, we need sameSite: 'none' for OAuth redirects from Google
 // This requires secure: true (HTTPS only)
 const isProduction = config.NODE_ENV === 'production';
+app.set('env', config.NODE_ENV);
 
 app.use(session({
   store: new FileStore({
